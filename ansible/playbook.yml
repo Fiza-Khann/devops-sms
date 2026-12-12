@@ -1,0 +1,45 @@
+---
+- name: Configure environment for Student Management System
+  hosts: local
+  vars:
+    project_src: "{{ playbook_dir }}/.."
+    app_version: "1.0"
+    venv_dir: "{{ app_dir }}/venv"
+
+  tasks:
+    - name: Create application directory
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Copy application source code
+      ansible.builtin.copy:
+        src: "{{ project_src }}/{{ item }}"
+        dest: "{{ app_dir }}/"
+      loop:
+        - app
+        - run.py
+        - requirements.txt
+        - Dockerfile
+        - docker-compose.yml
+
+    - name: Install Python dependencies into a virtualenv
+      ansible.builtin.pip:
+        requirements: "{{ app_dir }}/requirements.txt"
+        virtualenv: "{{ venv_dir }}"
+        virtualenv_command: "python3 -m venv"
+
+    - name: Configure application environment file (.env)
+      ansible.builtin.copy:
+        dest: "{{ app_dir }}/.env"
+        mode: "0600"
+        content: |
+          APP_VERSION={{ app_version }}
+          DATABASE_URL=sqlite:///students.db
+
+    - name: Ensure logs directory exists
+      ansible.builtin.file:
+        path: "{{ app_dir }}/logs"
+        state: directory
+        mode: "0755"

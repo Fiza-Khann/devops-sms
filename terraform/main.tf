@@ -9,7 +9,7 @@ terraform {
 
 # On Windows Docker Desktop use: host = "npipe:////.//pipe//docker_engine"
 provider "docker" {
-  host = "unix:///var/run/docker.sock"
+  host = "npipe:////.//pipe//docker_engine"
 }
 
 # Resource 1: private network for app + database
@@ -51,7 +51,7 @@ resource "docker_container" "app" {
   image   = var.app_image
   restart = "on-failure"
   env = [
-    "DATABASE_URL=postgresql://sms:${var.db_password}@sms-tf-db:5432/studentsdb",
+    "DATABASE_URL=postgresql+psycopg2://sms:${var.db_password}@sms-tf-db:5432/studentsdb",
     "APP_VERSION=terraform",
   ]
   ports {

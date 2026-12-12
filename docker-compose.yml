@@ -18,7 +18,7 @@ services:
     ports:
       - "5000:5000"
     environment:
-      DATABASE_URL: postgresql://sms:sms123@db:5432/studentsdb
+      DATABASE_URL: postgresql+psycopg2://sms:sms123@db:5432/studentsdb
       APP_VERSION: ${APP_VERSION:-1.0}
     depends_on:
       db:

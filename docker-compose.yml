@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: sms
+      POSTGRES_PASSWORD: sms123
+      POSTGRES_DB: studentsdb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sms -d studentsdb"]
+      interval: 5s
+      retries: 10
+
+  web:
+    build: .
+    image: sms-app:${APP_VERSION:-1.0}
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_URL: postgresql://sms:sms123@db:5432/studentsdb
+      APP_VERSION: ${APP_VERSION:-1.0}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:

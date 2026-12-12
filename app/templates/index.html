@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Student Management System</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    th { background: #2c3e50; color: #fff; }
+    input { padding: 6px; margin-right: 6px; }
+    button { padding: 6px 12px; cursor: pointer; }
+    form.inline { display: inline; }
+  </style>
+</head>
+<body>
+  <h1>Student Management System <small>v{{ version }}</small></h1>
+
+  <h3>Add Student</h3>
+  <form method="post" action="/add">
+    <input name="name" placeholder="Name" required>
+    <input name="email" placeholder="Email" required>
+    <input name="course" placeholder="Course" required>
+    <button type="submit">Add</button>
+  </form>
+
+  <h3>All Students</h3>
+  <table>
+    <tr><th>ID</th><th>Name</th><th>Email</th><th>Course</th><th>Actions</th></tr>
+    {% for s in students %}
+    <tr>
+      <td>{{ s.id }}</td><td>{{ s.name }}</td><td>{{ s.email }}</td><td>{{ s.course }}</td>
+      <td>
+        <a href="/edit/{{ s.id }}">Edit</a>
+        <form class="inline" method="post" action="/delete/{{ s.id }}">
+          <button type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5">No students yet.</td></tr>
+    {% endfor %}
+  </table>
+</body>
+</html>
